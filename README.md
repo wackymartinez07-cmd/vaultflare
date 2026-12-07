@@ -10,11 +10,15 @@ Vaultflare gives you a web vault on your own hostname and an optional desktop br
 
 **Experimental:** Vaultflare has not undergone an independent security review. Use synthetic data only. This repository provides source code, not a hosted service.
 
+![Vaultflare web vault with four example logins, folders and favorites, and a masked password in the selected entry](docs/screenshots/web-vault.png)
+
+_The web vault, populated with synthetic data._
+
 ## What you can do
 
 - **Manage logins in the web vault.** Generate passwords, search saved entries, and organize them with folders and favorites.
 - **Take encrypted backups.** Export a vault, restore it into a fresh test vault, and keep the recovery key separately. If you lose both the master password and recovery key, the data is unrecoverable.
-- **Fill logins from the desktop extension.** Build it for Chromium or Firefox, connect it to your own HTTPS vault, and choose which sites can show login suggestions or offer to save. The extension has no default server and never submits forms.
+- **Fill logins from the [desktop browser extension](#browser-extensions).** Connect it to your own HTTPS vault and choose which sites can show suggestions or offer to save. The extension has no default server and never submits forms.
 
 ## Try it locally
 
@@ -33,7 +37,36 @@ Open <http://127.0.0.1:4173>, create a vault with a throwaway password, and add 
 
 ## Self-host
 
-Vaultflare uses Cloudflare Workers to serve the app and API, D1 to store ciphertext and metadata, and Access to control who can sign in. Start on a separate test hostname using the [manual deployment guide](docs/deployment.md). For the optional extension, see [build and connect](docs/browser-extension.md). The extension is built locally, is not available from a browser store, and requires an HTTPS vault.
+Vaultflare uses Cloudflare Workers to serve the app and API, D1 to store ciphertext and metadata, and Access to control who can sign in. Start on a separate test hostname using the [manual deployment guide](docs/deployment.md).
+
+## Browser extensions
+
+Build the extensions from this repository. They are not available from a browser store. You need a desktop browser and your own HTTPS Vaultflare deployment; the local HTTP demo above cannot be used with the extension.
+
+### Build and install
+
+After installing dependencies, make sure `zip` and `unzip` are available, then run:
+
+```sh
+npm run build:extension
+npm run check:extension
+```
+
+The packages are in `build/extensions/`:
+
+- **Chrome / Chromium:** Open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Select `build/extensions/chromium/` (or extract `vaultflare-chromium.zip` and select the folder containing `manifest.json`). Open Vaultflare from the browser's extensions menu or pin it to the toolbar.
+- **Firefox:** Open `about:debugging`, select **This Firefox → Load Temporary Add-on**, and choose `build/extensions/vaultflare-firefox.xpi`. It's unsigned and loads only for the current Firefox session. Firefox packaging is checked in CI; Firefox runtime is not.
+
+### Connect and fill a login
+
+1. Open Vaultflare from the browser toolbar and click **Settings**. Enter your vault's HTTPS origin, such as `https://vault.example.com`. Do not include a path, credentials, query, or fragment.
+2. Click **Confirm vault origin** and approve the browser's permission request for that host. Click **Sign in to Vaultflare** to complete Cloudflare Access sign-in.
+3. Open an HTTPS sign-in page with a matching saved login. Open the extension from the toolbar, enter your master password to unlock it, then select **Fill** next to the login. Vaultflare fills the fields without submitting the form.
+4. To enable more on that site, turn on **Inline suggestions on this site** or **Offer to save on this site** from the popup. These permissions are separate and optional.
+
+![Vaultflare extension settings with the example HTTPS origin and the Confirm vault origin button](docs/screenshots/extension-settings.png)
+
+See the [extension guide](docs/browser-extension.md) for permission, switching, and revocation details.
 
 ## Contribute
 
