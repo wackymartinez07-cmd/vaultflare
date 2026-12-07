@@ -1,0 +1,16 @@
+node_modules/
+.npm-cache/
+.cache/rust-browser/
+.cache/lightpanda-browser/
+dist/
+build/
+.wrangler/
+.dev.vars*
+.env*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.log
+*.vaultflare
+

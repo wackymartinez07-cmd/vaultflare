@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.wrangler/
+.npm-cache/
+package-lock.json
+playwright-report/
+test-results/
+*.vaultflare

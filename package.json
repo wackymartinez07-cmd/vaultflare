@@ -1,0 +1,78 @@
+{
+  "name": "vaultflare",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wackymartinez07-cmd/vaultflare.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "dev:worker": "wrangler dev --env local",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/generator.test.ts tests/extension.test.ts tests/deployment.test.ts tests/rust-browser.test.ts tests/lightpanda-browser.test.ts tests/toolchain.test.ts tests/browser-server-fixture.test.ts",
+    "test:api": "vitest run tests/api.test.ts",
+    "build": "vite build && npm run build:worker",
+    "build:extension": "node scripts/build-extension.mjs",
+    "check:extension": "node scripts/check-extension.mjs",
+    "test:extension": "node scripts/test-extension.mjs",
+    "fixture:extension": "node scripts/fixture-extension.mjs",
+    "build:worker": "esbuild worker/index.ts --bundle --format=esm --platform=browser --outfile=build/worker.js",
+    "test:browser": "playwright test",
+    "browser:rust:install": "node scripts/install-rust-browser.ts",
+    "test:browser:rust": "npm run browser:rust:install && VAULTFLARE_BROWSER=rust playwright test --config=playwright.fast.config.ts",
+    "test:browser:rust:full": "npm run browser:rust:install && VAULTFLARE_BROWSER=rust playwright test",
+    "browser:lightpanda:install": "node scripts/lightpanda-install.ts",
+    "test:browser:lightpanda": "npm run browser:lightpanda:install && VAULTFLARE_BROWSER=lightpanda playwright test --config=playwright.fast.config.ts",
+    "test:browser:lightpanda:full": "npm run browser:lightpanda:install && VAULTFLARE_BROWSER=lightpanda playwright test",
+    "security": "npm audit --audit-level=high && node scripts/check-build.mjs",
+    "db:local": "wrangler d1 migrations apply DB --local --env local",
+    "deploy:staging": "node scripts/check-build.mjs && node scripts/check-config.mjs staging --write && node scripts/check-cloudflare.mjs staging && wrangler d1 migrations apply DB --remote --config build/deploy-staging.json && wrangler deploy --config build/deploy-staging.json",
+    "test:crypto": "vitest run tests/crypto.test.ts tests/crypto-worker.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "hash-wasm": "4.13.0",
+    "hono": "4.13.18",
+    "jose": "6.2.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261115.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.15.0",
+    "jsonc-parser": "3.3.1",
+    "miniflare": "4.20260730.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0",
+    "wrangler": "4.162.0"
+  },
+  "overrides": {
+    "miniflare@4.20260730.0": {
+      "undici": "7.30.1",
+      "sharp": "0.35.5"
+    },
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.10",
+    "ws": "8.23.1"
+  }
+}

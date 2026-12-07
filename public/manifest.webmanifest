@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "VaultFlare",
+  "short_name": "VaultFlare",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171825",
+  "theme_color": "#171825",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,17 @@
+# Vaultflare threat model
+
+Vaultflare is experimental, is not a hosted service, and has not undergone independent security review. This document states intended defenses and their limits, not findings from an audit.
+
+| Threat                                    | Defense and remaining exposure                                                                                                                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stolen D1 data or encrypted backup        | Client-side encryption protects contents subject to implementation and credential strength. Metadata, counts, sizes, timing, and owner linkage remain visible. A thief can attempt offline password guessing.                                                |
+| Malicious or compromised server           | Authenticated encryption detects modified ciphertext and context. It does not prove freshness, detect all omitted records, or protect a browser that receives malicious application code.                                                                    |
+| Forged identity or cross-account access   | Access gates the hostname; the Worker verifies signed identity and scopes database queries to the verified owner. Incorrect Access or alternate-route configuration can undermine admission.                                                                 |
+| Concurrent or interrupted updates         | Version checks and tombstones prevent certain lost updates and stale writes. Users must still check uncertain outcomes. An authenticated attacker can damage their own vault without decrypting it.                                                          |
+| Hostile login page or extension           | The extension starts without a server, requires host consent, and validates the exact origin before a user-approved fill. A page can read credentials after fill; a compromised browser, OS, or malicious extension can read secrets in an unlocked session. |
+| Compromised dependency, CI, or deployment | Pin dependencies, validate a reviewed commit, and keep privileged deployment separate from CI. An attacker who controls delivered code can bypass browser-side protections.                                                                                  |
+| Credential loss or theft                  | Keep independent encrypted backups and protect the recovery key separately. Losing both unlock credentials is permanent. Changing the master password does not revoke stolen keys, old wrappers, or backups.                                                 |
+
+The browser and extension use separate memory-only unlock sessions. Locking and clipboard cleanup are best effort; JavaScript cannot guarantee memory erasure, and clipboard history or sync can retain copies. The web app needs network access to unlock. Self-hosting does not remove Cloudflare or the operator from the code-delivery trust boundary.
+
+See the [security architecture](security.md) for the cryptographic format and implementation details, and the [deployment checklist](production-checklist.md) for required live checks.

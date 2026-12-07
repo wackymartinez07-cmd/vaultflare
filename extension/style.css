@@ -1,0 +1,66 @@
+@import '../src/style.css';
+:root {
+  color-scheme: dark;
+}
+body {
+  min-width: 250px;
+}
+body.popup {
+  width: 380px;
+}
+main {
+  padding: 14px;
+  margin: auto;
+  max-width: 480px;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+header img {
+  width: 30px;
+  height: 30px;
+}
+h1 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+h2 {
+  font-size: 1rem;
+}
+p,
+li {
+  overflow-wrap: anywhere;
+}
+form,
+section {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+}
+label {
+  display: block;
+}
+input:not([type='checkbox']) {
+  width: 100%;
+}
+button {
+  font-size: 0.85rem;
+}
+small {
+  color: var(--muted);
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+li {
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.menu main {
+  padding: 8px;
+}

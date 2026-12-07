@@ -1,0 +1,69 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [source, desktop-chromium, mobile-chromium, fast-native-browser, extension]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies and validate toolchain
+        run: bash scripts/ci-install.sh
+      - name: Check source, crypto, and API/D1
+        if: matrix.suite == 'source'
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+          npm run test:unit
+          npm run test:crypto
+          npm run test:api
+      - name: Build the web app and Worker
+        run: npm run build
+      - name: Check advisories and build policy
+        if: matrix.suite == 'source'
+        run: npm run security
+      - name: Install Chromium and system libraries
+        if: matrix.suite == 'desktop-chromium' || matrix.suite == 'mobile-chromium' || matrix.suite == 'extension'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Install the extension fixture's native tools
+        if: matrix.suite == 'extension'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get install -y --no-install-recommends xvfb xdotool libnss3-tools zip unzip
+      - name: Exercise the local fixture and verify build integrity
+        if: matrix.suite != 'source'
+        env:
+          BROWSER_SUITE: ${{ matrix.suite }}
+        run: |
+          node scripts/check-build.mjs --write-artifact-manifest build/browser-artifacts.json
+          case "$BROWSER_SUITE" in
+            desktop-chromium|mobile-chromium) command=(npm run test:browser -- --project="$BROWSER_SUITE") ;;
+            fast-native-browser) command=(npm run test:browser:rust) ;;
+            extension) command=(bash scripts/ci-browser-extension.sh) ;;
+          esac
+          # Do not publish fixture credentials, protocol traces, or browser profiles.
+          if ! "${command[@]}" >/dev/null 2>&1; then
+            echo "::error::${BROWSER_SUITE} failed. Run the corresponding browser check locally for diagnostics."
+            exit 1
+          fi
+          node scripts/check-build.mjs --verify-artifact-manifests build/browser-artifacts.json
+          echo "$BROWSER_SUITE passed."
